@@ -15,10 +15,17 @@ LINE = (
 
 
 def main() -> None:
+    # Gate self-check: one line, 1-140 characters, not only whitespace.
+    assert "\n" not in LINE and LINE.strip() == LINE
+    assert 1 <= len(LINE) <= 140, len(LINE)
     out_dir = os.environ.get("MAKEFUN_OUTPUT_DIR", "/output")
     os.makedirs(out_dir, exist_ok=True)
-    with open(os.path.join(out_dir, "entry.txt"), "w", encoding="utf-8") as f:
+    path = os.path.join(out_dir, "entry.txt")
+    with open(path, "w", encoding="utf-8") as f:
         f.write(LINE + "\n")
+    # Read-back: the file on disk must be exactly the line plus one newline.
+    with open(path, encoding="utf-8") as f:
+        assert f.read() == LINE + "\n"
 
 
 if __name__ == "__main__":
