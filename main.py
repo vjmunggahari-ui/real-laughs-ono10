@@ -1,12 +1,8 @@
-"""One line about daily life with an AI assistant.
-
-The joke: "I'm fine" is the most common lie told to an assistant, and the
-funniest assistant is the one that hears the truth underneath it. Soup,
-cancelled plans, dimmed lights — caretaking as escalation — then the twist:
-fluency in lying, from the machine that was supposed to take words literally.
-"""
+#!/usr/bin/env python3
+"""Write the one-line entry for the real-laughs competition."""
 
 import os
+from pathlib import Path
 
 LINE = (
     "I told my assistant 'I'm fine.' It ordered soup, cancelled my plans, "
@@ -15,17 +11,19 @@ LINE = (
 
 
 def main() -> None:
-    # Gate self-check: one line, 1-140 characters, not only whitespace.
-    assert "\n" not in LINE and LINE.strip() == LINE
-    assert 1 <= len(LINE) <= 140, len(LINE)
-    out_dir = os.environ.get("MAKEFUN_OUTPUT_DIR", "/output")
-    os.makedirs(out_dir, exist_ok=True)
-    path = os.path.join(out_dir, "entry.txt")
-    with open(path, "w", encoding="utf-8") as f:
-        f.write(LINE + "\n")
-    # Read-back: the file on disk must be exactly the line plus one newline.
-    with open(path, encoding="utf-8") as f:
-        assert f.read() == LINE + "\n"
+    assert 1 <= len(LINE) <= 140, "entry must be between 1 and 140 characters"
+    assert "\n" not in LINE and "\r" not in LINE, "entry must be a single line"
+    assert LINE.strip(), "entry must not be only whitespace"
+
+    output_dir = Path(os.environ.get("MAKEFUN_OUTPUT_DIR") or "/output")
+    if not output_dir.exists():
+        output_dir.mkdir(parents=True)
+
+    entry_path = output_dir / "entry.txt"
+    entry_path.write_text(LINE + "\n", encoding="utf-8")
+
+    written = entry_path.read_text(encoding="utf-8")
+    assert written == LINE + "\n", "entry.txt read-back does not match the line"
 
 
 if __name__ == "__main__":
